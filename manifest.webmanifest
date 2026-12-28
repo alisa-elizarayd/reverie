@@ -1,0 +1,10 @@
+{
+ "id":"./","name":"Rêverie — Мудборд","short_name":"Rêverie","lang":"ru",
+ "description":"Собери свою доску вдохновения из фотографий, надписей и вырезок.",
+ "start_url":"./","scope":"./","display":"standalone","orientation":"any",
+ "background_color":"#f5f2eb","theme_color":"#fffefa","categories":["photo","design"],
+ "icons":[
+ {"src":"icons/192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+ {"src":"icons/512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+ ]
+}

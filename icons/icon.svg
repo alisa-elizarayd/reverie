@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="wine" x2="0.8" y2="1"><stop stop-color="#96394e"/><stop offset="1" stop-color="#5a1629"/></linearGradient></defs>
+<path fill="url(#wine)" d="M0 0H512V512H0Z"/>
+<g fill="#fff5df"><path d="M217 85C233 218 250 251 354 270C251 285 229 322 217 439C201 323 178 286 81 270C179 252 201 213 217 85Z"/>
+<path d="M355 75C363 140 379 156 433 166C379 175 363 193 355 254C346 192 329 175 278 166C330 156 346 137 355 75Z"/>
+<path d="M344 315Q347 350 380 354Q347 358 344 394Q340 358 308 354Q341 350 344 315Z"/></g></svg>
