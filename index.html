@@ -41,10 +41,26 @@ body{overscroll-behavior:none;padding-inline:env(safe-area-inset-left) env(safe-
 .boardCard div{aspect-ratio:5/3;display:grid;place-items:center;overflow:hidden;border-radius:10px;font:italic 18px Georgia;color:#8a776a}
 .boardCard img{width:100%;display:block}
 .boardCard b,.boardCard small{padding:0 6px;overflow-wrap:anywhere}
-@media(max-width:940px){#library span{display:none}#library{padding:0 6px}#rename{min-width:0;flex-shrink:1}header{padding-inline:6px;gap:1px}}
+@media(max-width:940px){#library{padding:0 10px;flex:none;height:44px;font-weight:600;gap:6px}#rename{min-width:0;flex-shrink:1}header{padding-inline:6px;gap:1px}}
 @media(max-width:560px){#gallery{padding:16px}#boardName{flex-basis:100%}#newBoard{gap:4px}#newBoard button{font-size:13px;padding:0 10px}#boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.boardCard div{font-size:14px}.boardCard small{font-size:11px}}
+
+@media(max-width:760px){
+ header{gap:0;padding-inline:5px}
+ header button:not(#library):not(#rename){flex:0 0 44px;padding:0;min-width:0;height:44px}
+ #library{font-size:14px;margin-right:3px}
+ #rename{gap:3px;padding:0 4px;min-width:28px;height:44px}
+ #rename span{min-width:0}
+ #panel button{min-height:44px}
+}
+@media(max-width:490px){header strong{display:none}}
+@media(max-width:389px){
+ #library{padding:0 8px;gap:4px;font-size:13px}
+ #library svg{width:17px}
+ header button:not(#library):not(#rename){flex-basis:40px}
+}
+@media(max-width:349px){#library svg,#rename span{display:none}#rename{flex:none;width:36px}}
 </style>
-<header><strong><svg viewBox="0 0 36 40" style="fill:currentColor;stroke:none"><path d="M15 2Q16 20 30 22Q16 23 15 40Q13 23 0 22Q13 20 15 2M29 0Q29 8 36 9Q29 10 29 18Q28 10 22 9Q28 8 29 0"/></svg>Rêverie</strong><i></i><button id="library" title="Мои доски" aria-label="Мои доски"><svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3Z"/></svg><span>Мои доски</span></button><button id="rename"><span></span></button><div style="flex:1"></div><button id="undo" title="Отменить"></button><button id="redo" title="Повторить"></button><i></i><button id="more" title="Управление доской"></button><button class="primary" id="save"><span>Скачать PNG</span></button></header>
+<header><strong><svg viewBox="0 0 36 40" style="fill:currentColor;stroke:none"><path d="M15 2Q16 20 30 22Q16 23 15 40Q13 23 0 22Q13 20 15 2M29 0Q29 8 36 9Q29 10 29 18Q28 10 22 9Q28 8 29 0"/></svg>Rêverie</strong><i></i><button id="library" title="Мои доски" aria-label="Мои доски"><svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3Z"/></svg><span>Мои доски</span></button><button id="rename" aria-label="Переименовать доску"><span></span></button><div style="flex:1"></div><button id="undo" title="Отменить"></button><button id="redo" title="Повторить"></button><i></i><button id="more" title="Управление доской"></button><button class="primary" id="save"><span>Скачать PNG</span></button></header>
 <canvas></canvas><nav><button id="add">Фото</button><button id="paste">Вставить</button><button id="label">Текст</button><button id="decor">Декор</button><button id="layout">Раскладка</button><button id="bg">Фон</button><button id="hand">Рука</button></nav>
 <aside><button id="minus" title="Уменьшить"></button><button id="zoom" title="Показать всё"></button><button id="plus" title="Увеличить"></button><i></i><button id="fit" title="Вписать"></button><button id="view" title="Скрыть интерфейс"></button></aside>
 <div id="edit" hidden></div><div id="panel" hidden></div><button hidden id="exit">Вернуться</button><div hidden id="msg"></div><input hidden type="file" id="files" multiple accept="image/*">
