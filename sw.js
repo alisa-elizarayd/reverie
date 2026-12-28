@@ -1,4 +1,4 @@
-const prefix='reverie-pwa-',version=prefix+'0301'
+const prefix='reverie-pwa-',version=prefix+'0401'
 const files=['index.html','app.js','pwa.js','manifest.webmanifest','icons/180.png','icons/192.png','icons/512.png','icons/icon.svg','photos.webp']
 const url=path=>new URL(path,self.registration.scope).href
 const staticFiles=new Set(files.map(url))

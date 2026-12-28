@@ -97,7 +97,7 @@ function draw(){if(!M)return;let g=ctx;g.setTransform(c.width/W,0,0,c.height/H,0
 if(sel&&!focusMode){g.save();g.translate(sel.x,sel.y);g.rotate(rad(sel));g.strokeStyle='#882c43';g.lineWidth=2/scale;g.strokeRect(-sel.w/2,-sel.h/2,sel.w,sel.h);g.fillStyle='white';for(let x of [-1,1])for(let y of [-1,1]){g.beginPath();g.arc(x*sel.w/2,y*sel.h/2,6/scale,0,7);g.fill();g.stroke()}g.restore()}
 el('zoom').textContent=Math.round(scale*100)+'%';$('#rename span').textContent=M.title;el('undo').disabled=!historyBack.length;el('redo').disabled=!future.length}
 function remember(){historyBack.push(JSON.stringify(M));if(historyBack.length>80)historyBack.shift();future=[]}
-function persist(){draw();if(!db)return;try{let t=db.transaction('data','readwrite');t.objectStore('data').put(M,'board');t.onabort=()=>msg('Не удалось сохранить доску')}catch{msg('Сохранение недоступно')}}
+function persist(){draw();if(!db)return;try{let t=db.transaction('data','readwrite');M.changed=Date.now();t.objectStore('data').put(M,boardKey);t.onabort=()=>msg('Не удалось сохранить доску')}catch{msg('Сохранение недоступно')}}
 function change(fn,fit=false){remember();fn();select(null);if(fit)fitAll();persist()}
 function back(a,b){if(!a.length)return;b.push(JSON.stringify(M));M=JSON.parse(a.pop());select(null);fitAll();persist()}
 el('undo').onclick=()=>back(historyBack,future);el('redo').onclick=()=>back(future,historyBack)
@@ -123,7 +123,8 @@ $('form').onsubmit=e=>{e.preventDefault();let v=a.value.trim();if(!v)return;dial
 el('rename').onclick=()=>write(null,true);el('label').onclick=()=>write()
 el('add').onclick=()=>el('files').click();el('files').onchange=async e=>{await upload([...e.target.files]);e.target.value=''}
 function loadImage(src){return new Promise((ok,no)=>{let i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src})}
-async function upload(files){if(!files.length)return;let list=[];for(let file of files){let url=URL.createObjectURL(file);try{let im=await loadImage(url),tmp=document.createElement('canvas'),s=Math.min(1,2400/Math.max(im.width,im.height));tmp.width=Math.max(8,im.width*s);tmp.height=Math.max(8,im.height*s);tmp.getContext('2d').drawImage(im,0,0,tmp.width,tmp.height);let cut=containsAlpha(tmp.getContext('2d').getImageData(0,0,tmp.width,tmp.height).data);let src=(crypto.randomUUID?.()||Date.now()+'-'+Math.random()),blob=await new Promise(r=>tmp.toBlob(r,cut||file.type==='image/png'?'image/png':'image/webp',.94)),u=URL.createObjectURL(blob);imgs[src]=await loadImage(u);transparent.set(imgs[src],cut);URL.revokeObjectURL(u);if(db){let t=db.transaction('data','readwrite');t.objectStore('data').put(blob,src);t.onabort=()=>msg('Не удалось сохранить фото')}list.push({src,w:285,h:285*tmp.height/tmp.width,r:0,frame:!cut,cut})}catch{msg('Не удалось открыть фото')}finally{URL.revokeObjectURL(url)}}
+async function upload(files){if(gallery.open||!ready)return;uploads++;try{await ingest(files)}finally{uploads--}}
+async function ingest(files){if(!files.length)return;let list=[];for(let file of files){let url=URL.createObjectURL(file);try{let im=await loadImage(url),tmp=document.createElement('canvas'),s=Math.min(1,2400/Math.max(im.width,im.height));tmp.width=Math.max(8,im.width*s);tmp.height=Math.max(8,im.height*s);tmp.getContext('2d').drawImage(im,0,0,tmp.width,tmp.height);let cut=containsAlpha(tmp.getContext('2d').getImageData(0,0,tmp.width,tmp.height).data);let src=(crypto.randomUUID?.()||Date.now()+'-'+Math.random()),blob=await new Promise(r=>tmp.toBlob(r,cut||file.type==='image/png'?'image/png':'image/webp',.94)),u=URL.createObjectURL(blob);imgs[src]=await loadImage(u);transparent.set(imgs[src],cut);URL.revokeObjectURL(u);if(db){let t=db.transaction('data','readwrite');t.objectStore('data').put(blob,src);t.onabort=()=>msg('Не удалось сохранить фото')}list.push({src,w:285,h:285*tmp.height/tmp.width,r:0,frame:!cut,cut})}catch{msg('Не удалось открыть фото')}finally{URL.revokeObjectURL(url)}}
 if(!list.length)return;activate();remember();if(list.length>1)arrange(2,list);else {let obj=list[0];size(obj,Math.min(1,W*.75/(scale*obj.w),H*.55/(scale*obj.h)));Object.assign(obj,{x:(W/2-X)/scale,y:(H*.45-Y)/scale})}
 if(list.length>1&&M.items.length){let [x,y,w]=bounds();for(let o of list){o.x+=x+w+40;o.y+=y}}
 M.items.push(...list);if(list.length>1||M.items.length===1)fitAll();select(list.length===1?list[0]:null);persist()}
@@ -146,7 +147,7 @@ el('fit').onclick=el('zoom').onclick=fitAll;el('plus').onclick=()=>zoom(1.2);el(
 el('hand').onclick=()=>{hand=!hand;el('hand').classList.toggle('on',hand);c.style.cursor=hand?'grab':'default';select(null)}
 el('view').onclick=el('exit').onclick=()=>{select(null);focusMode=!focusMode;document.body.classList.toggle('focus',focusMode);el('exit').hidden=!focusMode;resize()}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#shadePanel,#edit'))shadePanel.hidden=true;if(!e.target.closest('#panel,#bg,#layout,#more,#decor'))panel.hidden=true})
-document.onkeydown=e=>{if(dialog.open||pd.open||el("installPane").open)return;if(e.key==='Escape'){panel.hidden=true;if(focusMode)el('exit').click();select(null)}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();el(e.shiftKey?'redo':'undo').click()}if(sel&&['Backspace','Delete'].includes(e.key))change(()=>M.items.splice(M.items.indexOf(sel),1))}
+document.onkeydown=e=>{if(gallery.open||dialog.open||pd.open||el("installPane").open)return;if(e.key==='Escape'){panel.hidden=true;if(focusMode)el('exit').click();select(null)}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();el(e.shiftKey?'redo':'undo').click()}if(sel&&['Backspace','Delete'].includes(e.key))change(()=>M.items.splice(M.items.indexOf(sel),1))}
 el('save').onclick=()=>{if(!M.items.length)return msg('Добавь фото или текст');let [x,y,w,h]=bounds(),out=document.createElement('canvas'),s=3200/Math.max(w,h);out.width=Math.ceil(w*s);out.height=Math.ceil(h*s);render(out.getContext('2d'),s,-x*s,-y*s,out.width,out.height);out.toBlob(b=>{if(!b)return msg('Не удалось создать PNG');let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=M.title+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)})}
 function read(id){return new Promise((ok,no)=>{let req=db.transaction('data').objectStore('data').get(id);req.onsuccess=()=>ok(req.result);req.onerror=no})}
 const fonts=['italic 100px Georgia,serif','100px Georgia,serif','100px Arial,sans-serif','100px "Snell Roundhand","Segoe Script",cursive','bold 100px "Courier New",monospace','italic 100px Palatino,"Times New Roman",serif','900 100px "Arial Black",Arial,sans-serif','bold italic 100px Georgia,serif','100px Didot,"Bodoni MT","Times New Roman",serif','bold 100px "Marker Felt","Comic Sans MS",cursive']
@@ -163,7 +164,7 @@ if(!files.length)files=Array.from(data?.items||[]).filter(t=>t.kind==='file'&&t.
 if(!files.length){let html=data?.getData?.('text/html')||'',m=html.match(/<img[^>]+src=["']data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)["']/i);if(m)try{files.push(new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]}))}catch{}}
 return files
 }
-document.onpaste=e=>{if(dialog.open||el("installPane").open)return;e.preventDefault();accept(images(e.clipboardData))}
+document.onpaste=e=>{if(gallery.open||dialog.open||el("installPane").open)return;e.preventDefault();accept(images(e.clipboardData))}
 el('paste').onclick=async()=>{try{let contents=await navigator.clipboard.read(),files=[];for(let item of contents){let t=item.types.find(t=>t==='image/png')||item.types.find(t=>/^image\//.test(t));if(t)files.push(await item.getType(t));else if(item.types.includes('text/html')){let html=await (await item.getType('text/html')).text();files.push(...images({getData:()=>html}))}}await accept(files)}catch{fallback()}}
 const types=[['Кнопка · вишня','pin'],['Кнопка · золото','gold'],['Малярный скотч','tape'],['Розовый скотч','rose'],['Скотч в клетку','check'],['Сердце','heart'],['Искры','star'],['Ромашка','flower'],['Звезда','seal']]
 function dims(k){return ['tape','rose','check'].includes(k)?[160,38]:['gold','pin'].includes(k)?[46,46]:[96,96]}
@@ -187,6 +188,104 @@ if(style===5){let a=2*Math.PI*i/n-Math.PI/2,r=Math.max(330,n*49);o.x=529+1.23*r*
 if(style===6){o.x=529+t*Math.max(300,(n-1)*176);o.y=315+470*t*t;o.h=345;o.r=48*t}
 })}
 
-async function init(){M=demo();resize();sheet.onload=draw;sheet.src='photos.webp'
-try{db=await new Promise((ok,no)=>{let req=indexedDB.open('reverie-1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>ok(req.result);req.onerror=no});let m=await read('board');if(m){await Promise.all(m.items.filter(o=>typeof o.src==='string').map(async o=>{let u=URL.createObjectURL(await read(o.src));imgs[o.src]=await loadImage(u);URL.revokeObjectURL(u);if(o.cut===undefined){o.cut=alphaOf(imgs[o.src]);if(o.cut)o.frame=false}}));M=m}}catch{db=null;msg('Хранилище недоступно. Скачай PNG')}ready=true;resize();window.onresize=resize}
+let boardKey='board',busy=false,uploads=0
+const gallery=el('gallery'),list=el('boards'),note=el('galleryNote'),nameField=el('boardName')
+function saveRecord(id,record,active=false){
+ return new Promise((ok,no)=>{
+ const tx=db.transaction('data','readwrite'),data=tx.objectStore('data')
+ if(record)data.put(record,id)
+ if(active)data.put(id,'lastBoard')
+ tx.oncomplete=ok;tx.onabort=no
+ })
+}
+function previewBoard(){
+ let canvas=document.createElement('canvas');canvas.width=400;canvas.height=240
+ let [x,y,w,h]=bounds(),s=Math.min(380/w,220/h)
+ render(canvas.getContext('2d'),s,200-(x+w/2)*s,120-(y+h/2)*s,400,240)
+ return canvas.toDataURL('image/jpeg',.78)
+}
+async function loadPhotos(m){
+ let loaded={}
+ for(let o of m.items){
+ if(typeof o.src!=='string')continue
+ if(!loaded[o.src]){
+ let blob=await read(o.src)
+ if(!blob)throw Error('photo missing')
+ let u=URL.createObjectURL(blob)
+ try{loaded[o.src]=await loadImage(u)}finally{URL.revokeObjectURL(u)}
+ }
+ if(o.cut===undefined){o.cut=alphaOf(loaded[o.src]);if(o.cut)o.frame=false}
+ }
+ return loaded
+}
+function allBoards(){
+ return new Promise((ok,no)=>{
+ const req=db.transaction('data').objectStore('data').openCursor(IDBKeyRange.bound('board','board;')),rows=[]
+ req.onerror=no;req.onsuccess=()=>{
+ let cur=req.result
+ if(!cur)return ok(rows)
+ if(cur.key==='board'||cur.key.startsWith('board:'))rows.push([cur.key,cur.value])
+ cur.continue()
+ }
+ })
+}
+async function openBoard(key,fresh){
+ if(busy)return
+ if(key===boardKey){gallery.close();return}
+ busy=true;note.textContent='Открываю…'
+ try{
+ const next=fresh||await read(key),loaded=await loadPhotos(next)
+ await saveRecord(key,fresh,true)
+ for(let id of Object.keys(imgs))delete imgs[id]
+ Object.assign(imgs,loaded)
+ boardKey=key;M=next;historyBack=[];future=[];drag=null;points.clear()
+ activate();select(null);fitAll();gallery.close()
+ }catch{note.textContent='Не удалось открыть доску. Текущая доска сохранена.'}
+ finally{busy=false}
+}
+function createBoard(copy){
+ let title=nameField.value.trim()||(copy?'Копия · '+M.title:'Доска '+(list.children.length+1))
+ const next=copy?structuredClone(M):{bg:'#f5f2eb',items:[]}
+ next.title=title.slice(0,55);next.changed=Date.now()
+ return openBoard('board:'+crypto.randomUUID(),next)
+}
+el('newBoard').onsubmit=e=>{e.preventDefault();createBoard(false)}
+el('cloneBoard').onclick=()=>createBoard(true)
+el('closeGallery').onclick=()=>{if(!busy)gallery.close()}
+gallery.oncancel=e=>{if(busy)e.preventDefault()}
+el('library').onclick=async()=>{
+ if(!db||!ready)return msg('Хранилище недоступно')
+ if(uploads||busy)return msg('Дождись загрузки фото')
+ panel.hidden=true;select(null);nameField.value='';list.replaceChildren()
+ busy=true;note.textContent='Открываю коллекцию…';gallery.showModal()
+ try{
+ if(!sheet.complete)await sheet.decode().catch(()=>{})
+ M.cover=previewBoard()
+ await saveRecord(boardKey,M)
+ const rows=await allBoards()
+ rows.sort(([a,x],[b,y])=>Number(b===boardKey)-Number(a===boardKey)||(y.changed||0)-(x.changed||0))
+ for(let [key,m] of rows){
+ let card=document.createElement('button'),pic=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small')
+ card.className='boardCard';card.setAttribute('aria-current',key===boardKey?'true':'false')
+ pic.style.backgroundColor=m.bg
+ if(m.cover&&m.items.length){let img=document.createElement('img');img.src=m.cover;img.alt='';pic.append(img)}
+ else pic.textContent=m.items.length?'Rêverie':'Чистый холст'
+ title.textContent=m.title;meta.textContent=(key===boardKey?'Открыта · ':'')+'Объектов — '+m.items.length
+ card.append(pic,title,meta);card.onclick=()=>openBoard(key);list.append(card)
+ }
+ note.textContent='На этом устройстве · '+rows.length
+ }catch{note.textContent='Не удалось сохранить доску. Проверь свободное место.';return}
+ finally{busy=false;el('newBoard').inert=!list.children.length}
+}
+async function init(){
+ M=demo();resize();sheet.onload=draw;sheet.src='photos.webp'
+ document.body.inert=true
+ try{
+ db=await new Promise((ok,no)=>{let req=indexedDB.open('reverie-1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>ok(req.result);req.onerror=no})
+ let key=await read('lastBoard')||'board',m=await read(key)
+ if(m){Object.assign(imgs,await loadPhotos(m));M=m;boardKey=key}
+ else if(key!=='board')throw Error('Missing board')
+ }catch{db=null;msg('Хранилище недоступно. Скачай PNG')}
+ document.body.inert=false;ready=true;resize();window.onresize=resize
+}
 init()
