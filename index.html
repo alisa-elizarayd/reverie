@@ -72,6 +72,39 @@ body{overscroll-behavior:none;padding-inline:env(safe-area-inset-left) env(safe-
 #panel[data-id=decor]{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){#notice{top:64px;right:3vw}#panel:is([data-id=decor],[data-id=layout],[data-id=bg]){width:min(370px,95vw)}}
 @media(orientation:landscape) and (max-height:540px){#panel:is([data-id=decor],[data-id=layout],[data-id=bg]){width:min(370px,70vw)}}
+
+#studio,#craft{background:#fffcf8;color:#382b2b;padding:20px;overscroll-behavior:contain}
+#studio{width:min(920px,96vw);height:min(740px,92dvh);overflow:hidden}
+#studio[open]{display:flex;flex-direction:column;gap:12px}
+.sthead{display:flex;align-items:center;gap:8px}.sthead h2{flex:1;font:italic 30px Georgia;color:#792c3c;margin:0}
+#stClose,#craftX{font-size:26px}#surprise,#stInfo button,#craftFields button{background:#f4e8e5;color:#792c3c}
+#stSearch{width:100%;flex:none;padding:12px;background:white;border:1px solid #e8dfd7;border-radius:14px}
+.stwrap{display:flex;min-height:0;gap:16px;flex:1}
+#stTabs,.stbody{overflow:auto;overscroll-behavior:contain;padding-bottom:8px}
+#stTabs{width:175px;flex:none}
+#stTabs button{width:100%;justify-content:start;padding:0 12px;height:40px}
+#stTabs button.on{background:#792c3c;color:white}
+.stbody{flex:1}#stInfo{margin:4px 0 12px;color:#705b54;line-height:1.45}
+#stCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(131px,1fr));gap:10px}
+.stcard{position:relative;background:#f5efe7;border-radius:15px;overflow:hidden}
+.stcard button:first-child{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;white-space:normal;font-size:13px;padding:12px 6px;min-height:135px}
+.stcard canvas{width:100%;max-width:180px;height:auto;touch-action:pan-y}
+.stcard .fav{position:absolute;top:3px;right:3px;font-size:21px;color:#792c3c;height:34px;background:#fffaf0db;border-radius:50%}
+#craft{width:min(410px,94vw)}#craftView{width:100%;height:auto;background:#ede6dc;border-radius:14px;margin:12px 0}
+#craftFields label{display:block;margin:10px 0}#craftFields input:not([type=color]),#craftFields textarea{width:100%;margin:5px 0;accent-color:#792c3c}#craftFields input[type=color]{vertical-align:middle;margin-left:12px}
+#craftFields button{margin:6px 0}#craftFields output{float:right}
+@media(max-width:680px){
+#studio{padding:12px;gap:8px}#stTabs{width:100%;display:flex;gap:4px;flex-wrap:wrap;max-height:118px}
+#stTabs button{width:auto;padding:0 10px;height:36px;background:#f4ebe6;font-size:13px}
+.stwrap{flex-direction:column;gap:4px}#stCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stcard button:first-child{min-height:118px;padding:21px 2px 8px;font-size:12px}
+.stcard .fav{font-size:18px;height:30px;min-width:30px}#stInfo{font-size:13px}
+}
+@media(max-height:500px){#studio[open]{gap:5px;padding:8px}.stwrap{flex-direction:row}#stTabs{display:block;width:130px;max-height:none}#stSearch{padding:6px}}
+#studio .stcard button:first-child{touch-action:pan-y}#studio .stcard canvas{pointer-events:none}
+#craftFields input[type=range]{padding:4px 0}
+#stTabs button{flex:none}
+@media(max-width:680px){#stTabs{max-height:120px;scrollbar-width:thin}#stTabs button{font-size:13px}}
 </style>
 <header><strong><svg viewBox="0 0 36 40" style="fill:currentColor;stroke:none"><path d="M15 2Q16 20 30 22Q16 23 15 40Q13 23 0 22Q13 20 15 2M29 0Q29 8 36 9Q29 10 29 18Q28 10 22 9Q28 8 29 0"/></svg>Rêverie</strong><i></i><button id="library" title="Мои доски" aria-label="Мои доски"><svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3Z"/></svg><span>Мои доски</span></button><button id="rename" aria-label="Переименовать доску"><span></span></button><div style="flex:1"></div><button id="undo" title="Отменить"></button><button id="redo" title="Повторить"></button><i></i><button id="more" title="Управление доской"></button><button class="primary" id="save"><span>Скачать PNG</span></button></header>
 <canvas></canvas><nav><button id="add">Фото</button><button id="paste">Вставить</button><button id="label">Текст</button><button id="decor">Декор</button><button id="layout">Раскладка</button><button id="bg">Фон</button><button id="hand">Рука</button></nav>
@@ -89,11 +122,11 @@ body{overscroll-behavior:none;padding-inline:env(safe-area-inset-left) env(safe-
 <button id="shadeReset">Сбросить</button>
 </section>
 <section id="notice" hidden role="status"><b id="noticeTitle"></b><div class="row"><button id="now" class="primary">Обновить сейчас</button><button id="later">Позже</button></div></section>
-<dialog id="installPane"><h2>Rêverie <span id="release">0.5.0</span></h2>
+<dialog id="installPane"><h2>Rêverie <span id="release">0.6.0</span></h2>
 <p id="releaseStatus" role="status">Обновления</p>
 <button class="primary" id="apply" hidden>Обновить сейчас</button>
 <button id="check">Проверить обновления</button>
-<details><summary>Что нового</summary>
+<details><summary>Что нового</summary><p><b>0.6.0</b> · Студия декора, личные стикеры, коллажи из букв, бумага, рамки и свет.</p>
 <p><b>0.5.0</b> · Уведомления об обновлениях, новые стикеры, раскладки, узоры и эффекты текста.</p>
 <p><b>0.4.2</b> · Быстрый доступ к доскам с телефона.</p>
 <p><b>0.4</b> · Галерея, создание и копирование досок.</p>
@@ -105,4 +138,10 @@ body{overscroll-behavior:none;padding-inline:env(safe-area-inset-left) env(safe-
 <div class="galleryHead"><div><h2 id="galleryTitle">Мои доски</h2><span id="galleryNote" role="status"></span></div><button id="closeGallery" aria-label="Закрыть">×</button></div>
 <form id="newBoard"><input id="boardName" maxlength="55" placeholder="Название доски" aria-label="Название новой доски"><button class="primary">＋ Новая доска</button><button type="button" id="cloneBoard" title="Создать копию текущей доски">Создать копию</button></form>
 <div id="boards"></div></dialog>
-<script src="app.js"></script><script src="pwa.js"></script></html>
+<dialog id="studio" aria-label="Студия декора">
+<div class="sthead"><h2>Декор</h2><button id="surprise">Наугад</button><button id="stClose" aria-label="Закрыть декор">×</button></div>
+<input id="stSearch" type="search" placeholder="Поиск по всем коллекциям" aria-label="Поиск декора">
+<div class="stwrap"><div id="stTabs"></div><div class="stbody"><div id="stInfo"></div><div id="stCards"></div></div></div>
+<input type="file" id="ownFile" hidden accept="image/*" multiple>
+</dialog>
+<dialog id="craft" aria-label="Оформление"><div class="sthead"><h2 id="craftTitle"></h2><button id="craftX" aria-label="Отменить">×</button></div><canvas id="craftView" width="600" height="340"></canvas><div id="craftFields"></div><div class="row"><button id="craftCancel">Отмена</button><button class="primary" id="craftOk">На доску</button></div></dialog><script src="app.js"></script><script src="studio.js"></script><script src="pwa.js"></script></html>

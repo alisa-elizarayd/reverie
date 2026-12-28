@@ -50,7 +50,7 @@ async function check(force=false){
 function report(t){line.textContent=el('noticeTitle').textContent=t}
 async function upgrade(){
  if(applying)return
- if(!ready||busy||uploads||drag||dialog.open||pd.open||gallery.open||!db){
+ if(studio.open||craft.open||!ready||busy||uploads||drag||dialog.open||pd.open||gallery.open||!db){
  report(db?'Заверши редактирование и повтори':'Нет доступа к хранилищу. Обновление отложено');return}
  if(!reg.waiting&&!activeChanged){worker=null;bar.hidden=true;apply.hidden=true;return check(true)}
  applying=true;document.body.inert=true;report('Сохраняем доску…')
