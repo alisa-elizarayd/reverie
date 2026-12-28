@@ -97,9 +97,10 @@ if(im?.naturalWidth){let iw=im.width/(demo?4:1),ih=im.height/(demo?2:1),k=Math.m
 if(o.cut){let z=Math.min(dw/iw,dh/ih);dw=z*iw;dh=z*ih;sw=iw;sh=ih}g.drawImage(im,(demo?o.src%4*iw:0)+(iw-sw)/2,(demo?Math.floor(o.src/4)*ih:0)+(ih-sh)/2,sw,sh,-dw/2,-dh/2,dw,dh)}
 if(o.tape){g.translate(0,-h/2);g.rotate(-.08);g.fillStyle='#ddc9a7cb';g.fillRect(-w*.195,-12,w*.39,28);g.fillStyle='#fff4';for(let j=0;j<20;j+=3)g.fillRect(-w*.195,j-10,w*.39,.55)}
 }g.restore()}
-function render(g,s,x,y,width,height,light=M.light){g.fillStyle=M.bg;g.fillRect(0,0,width,height);backdrop(g,width,height,x,y,s,M.pattern);g.save();g.translate(x,y);g.scale(s,s);M.items.forEach(o=>paint(g,o));g.restore();if(light)atmosphere(g,catalog.get(light.art).n,light.alpha,width,height,light.angle)}
+function boardTransform(g,s,x,y){g.translate(x,y);g.scale(s,s)}
+function render(g,s,x,y,width,height,light=M.light){g.fillStyle=M.bg;g.fillRect(0,0,width,height);backdrop(g,width,height,x,y,s,M.pattern);g.save();boardTransform(g,s,x,y);M.items.forEach(o=>paint(g,o));g.restore();if(light)atmosphere(g,catalog.get(light.art).n,light.alpha,width,height,light.angle)}
 function draw(){if(!M)return;let g=ctx;g.setTransform(c.width/W,0,0,c.height/H,0,0);render(g,scale,X,Y,W,H)
-if(sel&&!focusMode){g.save();g.translate(sel.x,sel.y);g.rotate(rad(sel));g.strokeStyle='#882c43';g.lineWidth=2/scale;g.strokeRect(-sel.w/2,-sel.h/2,sel.w,sel.h);g.fillStyle='white';for(let x of [-1,1])for(let y of [-1,1]){g.beginPath();g.arc(x*sel.w/2,y*sel.h/2,6/scale,0,7);g.fill();g.stroke()}g.restore()}
+if(sel&&!focusMode){g.save();boardTransform(g,scale,X,Y);g.translate(sel.x,sel.y);g.rotate(rad(sel));g.strokeStyle='#882c43';g.lineWidth=2/scale;g.strokeRect(-sel.w/2,-sel.h/2,sel.w,sel.h);g.fillStyle='white';for(let x of [-1,1])for(let y of [-1,1]){g.beginPath();g.arc(x*sel.w/2,y*sel.h/2,6/scale,0,7);g.fill();g.stroke()}g.restore()}
 el('zoom').textContent=Math.round(scale*100)+'%';$('#rename span').textContent=M.title;el('undo').disabled=!historyBack.length;el('redo').disabled=!future.length}
 function remember(){historyBack.push(JSON.stringify(M));if(historyBack.length>80)historyBack.shift();future=[]}
 function persist(){draw();if(!db)return;try{let t=db.transaction('data','readwrite');M.changed=Date.now();t.objectStore('data').put(M,boardKey);t.onabort=()=>msg('Не удалось сохранить доску')}catch{msg('Сохранение недоступно')}}
