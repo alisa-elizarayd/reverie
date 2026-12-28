@@ -207,7 +207,11 @@ el('ownFile').onchange=async e=>{
  catch{infoBox.textContent='Не удалось добавить файл. Выбери PNG или JPEG.'}
  finally{e.target.value='';uploads--}
 }
+const picker=el('pickCollection')
+for(let [n,label] of buckets.entries()){let opt=make('option',label);opt.value=n;picker.append(opt)}
+picker.onchange=()=>drawTabs(+picker.value)
 function drawTabs(i){
+ picker.value=i
  cat=i;searchBox.value='';tabs.replaceChildren()
  buckets.forEach((v,j)=>{let b=make('button',v,()=>drawTabs(j));if(i===j)b.className='on';tabs.append(b)})
  showCards();cards.parentElement.scrollTop=0
@@ -329,7 +333,7 @@ craft.oncancel=e=>{if(craftBusy)e.preventDefault()}
 el('craftX').onclick=el('craftCancel').onclick=()=>{if(!craftBusy)craft.close()}
 el('stClose').onclick=()=>studio.close()
 el('surprise').onclick=()=>{let pool=displayed.length?displayed:Array.from(catalog.values());choose(pool[Math.floor(Math.random()*pool.length)])}
-searchBox.oninput=()=>{showCards();cards.parentElement.scrollTop=0}
+searchBox.oninput=()=>{picker.value=searchBox.value.trim()?0:cat;showCards();cards.parentElement.scrollTop=0}
 el('decor').onclick=()=>{
  if(!ready)return
  stChosen=sel;panel.hidden=true;shadePanel.hidden=true;studio.showModal();drawTabs(cat)
