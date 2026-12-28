@@ -1,4 +1,4 @@
-const prefix='reverie-pwa-',version=prefix+'0402'
+const prefix='reverie-pwa-',version=prefix+'0.5.0'
 const files=['index.html','app.js','pwa.js','manifest.webmanifest','icons/180.png','icons/192.png','icons/512.png','icons/icon.svg','photos.webp']
 const url=path=>new URL(path,self.registration.scope).href
 const staticFiles=new Set(files.map(url))
@@ -24,4 +24,8 @@ self.addEventListener('fetch',e=>{
  if(response.ok)await cache.put(key,response.clone())
  return response
  })())
+})
+self.addEventListener('message',event=>{
+ if(event.data==='REVERIE_VERSION')event.ports[0]?.postMessage(version.slice(prefix.length))
+ if(event.data==='REVERIE_APPLY')event.waitUntil(self.skipWaiting())
 })
