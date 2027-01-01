@@ -114,6 +114,15 @@ body{overscroll-behavior:none;padding-inline:env(safe-area-inset-left) env(safe-
 #studio .stbody{min-height:0}
 }
 @media(max-height:500px) and (max-width:680px){#studio #collectionPicker{position:absolute;top:8px;left:99px;font-size:0;gap:0}#pickCollection{width:125px;max-width:34vw;height:36px;font-size:14px;padding:4px}#studio #surprise{display:none}}
+#cutBox{padding:12px;width:min(940px,98vw);height:94dvh;max-height:96dvh}
+#cutBox[open]{display:flex;flex-direction:column;gap:6px}
+#cutCanvas{flex:1;min-height:110px;width:100%;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#e7e2dc 0 25%,#fffdfa 0 50%) 0 0/24px 24px;border-radius:12px}
+#cutBox .row{margin:0;gap:4px;flex-wrap:wrap}
+#cutBox button{padding:0 9px;font-size:13px}
+#cutHint{font-size:13px;text-align:center}
+#cutWidth{padding:0;accent-color:#792c3c}
+#cutBox button.on{background:#792c3c;color:white}
+@media(max-width:450px){#cutBox button{font-size:12px;padding:0 6px}#cutBox{padding:7px}}
 </style>
 <header><strong><svg viewBox="0 0 36 40" style="fill:currentColor;stroke:none"><path d="M15 2Q16 20 30 22Q16 23 15 40Q13 23 0 22Q13 20 15 2M29 0Q29 8 36 9Q29 10 29 18Q28 10 22 9Q28 8 29 0"/></svg>Rêverie</strong><i></i><button id="library" title="Мои доски" aria-label="Мои доски"><svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3Z"/></svg><span>Мои доски</span></button><button id="rename" aria-label="Переименовать доску"><span></span></button><div style="flex:1"></div><button id="undo" title="Отменить"></button><button id="redo" title="Повторить"></button><i></i><button id="more" title="Управление доской"></button><button class="primary" id="save"><span>Скачать PNG</span></button></header>
 <canvas></canvas><nav><button id="add">Фото</button><button id="paste">Вставить</button><button id="label">Текст</button><button id="decor">Декор</button><button id="layout">Раскладка</button><button id="bg">Фон</button><button id="hand">Рука</button></nav>
@@ -131,11 +140,11 @@ body{overscroll-behavior:none;padding-inline:env(safe-area-inset-left) env(safe-
 <button id="shadeReset">Сбросить</button>
 </section>
 <section id="notice" hidden role="status"><b id="noticeTitle"></b><div class="row"><button id="now" class="primary">Обновить сейчас</button><button id="later">Позже</button></div></section>
-<dialog id="installPane"><h2>Rêverie <span id="release">0.6.2</span></h2>
+<dialog id="installPane"><h2>Rêverie <span id="release">0.7.0</span></h2>
 <p id="releaseStatus" role="status">Обновления</p>
 <button class="primary" id="apply" hidden>Обновить сейчас</button>
 <button id="check">Проверить обновления</button>
-<details><summary>Что нового</summary><p><b>0.6.2</b> · Рамка выделения следует за объектом при перемещении и масштабировании холста.</p><p><b>0.6.1</b> · Быстрый выбор коллекции на телефоне.</p><p><b>0.6.0</b> · Студия декора, личные стикеры, коллажи из букв, бумага, рамки и свет.</p>
+<details><summary>Что нового</summary><p><b>0.7.0</b> · Лассо, ластик и восстановление краёв фото.</p><p><b>0.6.2</b> · Рамка выделения следует за объектом при перемещении и масштабировании холста.</p><p><b>0.6.1</b> · Быстрый выбор коллекции на телефоне.</p><p><b>0.6.0</b> · Студия декора, личные стикеры, коллажи из букв, бумага, рамки и свет.</p>
 <p><b>0.5.0</b> · Уведомления об обновлениях, новые стикеры, раскладки, узоры и эффекты текста.</p>
 <p><b>0.4.2</b> · Быстрый доступ к доскам с телефона.</p>
 <p><b>0.4</b> · Галерея, создание и копирование досок.</p>
@@ -153,4 +162,10 @@ body{overscroll-behavior:none;padding-inline:env(safe-area-inset-left) env(safe-
 <label id="collectionPicker">Коллекция<select id="pickCollection" aria-label="Коллекция декора"></select></label><div class="stwrap"><div id="stTabs"></div><div class="stbody"><div id="stInfo"></div><div id="stCards"></div></div></div>
 <input type="file" id="ownFile" hidden accept="image/*" multiple>
 </dialog>
-<dialog id="craft" aria-label="Оформление"><div class="sthead"><h2 id="craftTitle"></h2><button id="craftX" aria-label="Отменить">×</button></div><canvas id="craftView" width="600" height="340"></canvas><div id="craftFields"></div><div class="row"><button id="craftCancel">Отмена</button><button class="primary" id="craftOk">На доску</button></div></dialog><script src="app.js"></script><script src="studio.js"></script><script src="pwa.js"></script></html>
+<dialog id="craft" aria-label="Оформление"><div class="sthead"><h2 id="craftTitle"></h2><button id="craftX" aria-label="Отменить">×</button></div><canvas id="craftView" width="600" height="340"></canvas><div id="craftFields"></div><div class="row"><button id="craftCancel">Отмена</button><button class="primary" id="craftOk">На доску</button></div></dialog><dialog id="cutBox" aria-label="Вырезать фото">
+<div class="row"><button id="cutCancel">Отмена</button><button id="cutUndo">Назад</button><button id="cutRedo">Повтор</button><button id="cutFit">Вписать</button></div>
+<canvas id="cutCanvas"></canvas>
+<div id="cutHint" role="status"></div>
+<div class="row"><button data-cut="lasso">Лассо</button><button data-cut="erase">Ластик</button><button data-cut="restore">Вернуть края</button><button data-cut="pan">Рука</button><input id="cutWidth" type="range" min="2" max="90" value="24" aria-label="Размер кисти"></div>
+<div class="row"><label><input id="cutCopy" type="checkbox"> Оставить оригинал</label><button class="primary" id="cutApply">Вырезать</button></div></dialog>
+<script src="cut.js"></script><script src="app.js"></script><script src="studio.js"></script><script src="pwa.js"></script></html>
